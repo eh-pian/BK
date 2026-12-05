@@ -285,4 +285,244 @@
         return {
           adminCode: parsed.adminCode || defaultState.adminCode,
           inviteUrl: parsed.inviteUrl || defaultState.inviteUrl,
-          codes
+          codes: Array.isArray(parsed.codes) ? parsed.codes : structuredClone(defaultState.codes),
+          logs: Array.isArray(parsed.logs) ? parsed.logs : []
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    function showScreen(targetId) {
+      ['gateView', 'successView', 'adminView'].forEach((id) => {
+        $(id).classList.toggle('hidden', id !== targetId);
+      });
+    }
+
+    function triggerError(message) {
+      const el = $('gateMessage');
+      el.textContent = message;
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+    }
+
+    $('confirmBtn').addEventListener('click', () => {
+      const codeVal = $('codeInput').value.trim();
+      const userVal = $('discordIdInput').value.trim();
+      $('gateMessage').textContent = '';
+
+      if (!codeVal) {
+        triggerError('초대코드를 입력한 뒤 다시 시도해 주세요.');
+        return;
+      }
+
+      // 관리자 코드 입력 시 관리자 페이지로 이동
+      if (codeVal === state.adminCode) {
+        $('discordInviteSetting').value = state.inviteUrl;
+        $('adminCodeSetting').value = state.adminCode;
+        $('adminNotice').textContent = '';
+        renderCodesTable();
+        renderPlatformFilter();
+        renderLogsTable();
+        showScreen('adminView');
+        return;
+      }
+
+      if (!userVal) {
+        triggerError('디스코드 아이디를 입력한 뒤 다시 시도해 주세요.');
+        return;
+      }
+
+      const matched = state.codes.find(
+        (item) => item.code.toUpperCase() === codeVal.toUpperCase()
+      );
+
+      if (!matched) {
+        triggerError('올바르지 않은 초대코드입니다. 다시 시도해 주세요.');
+        return;
+      }
+
+      state.logs.unshift({
+        time: new Date().toLocaleString('ko-KR'),
+        discordId: userVal,
+        code: matched.code,
+        platform: matched.platform
+      });
+      saveState();
+
+      $('resultPlatform').textContent = matched.platform;
+      $('resultUser').textContent = userVal;
+      $('inviteLinkOutput').value = state.inviteUrl;
+      $('openDiscordBtn').href = state.inviteUrl;
+      showScreen('successView');
+    });
+
+    $('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('inviteLinkOutput').value);
+        $('copyBtn').textContent = '복사됨';
+        setTimeout(() => ($('copyBtn').textContent = '복사'), 1500);
+      } catch {
+        $('inviteLinkOutput').select();
+        document.execCommand('copy');
+      }
+    });
+
+    $('resetBtn').addEventListener('click', () => {
+      $('codeInput').value = '';
+      $('discordIdInput').value = '';
+      $('gateMessage').textContent = '';
+      showScreen('gateView');
+    });
+
+    $('exitAdminBtn').addEventListener('click', () => {
+      $('codeInput').value = '';
+      $('discordIdInput').value = '';
+      $('gateMessage').textContent = '';
+      showScreen('gateView');
+    });
+
+    $('showCodesTab').addEventListener('click', () => {
+      $('codesSection').classList.remove('hidden');
+      $('logsSection').classList.add('hidden');
+      renderCodesTable();
+    });
+
+    $('showLogsTab').addEventListener('click', () => {
+      $('logsSection').classList.remove('hidden');
+      $('codesSection').classList.add('hidden');
+      renderPlatformFilter();
+      renderLogsTable();
+    });
+
+    $('saveInviteLinkBtn').addEventListener('click', () => {
+      const nextUrl = $('discordInviteSetting').value.trim();
+      if (!nextUrl) return;
+      state.inviteUrl = nextUrl;
+      saveState();
+      $('adminNotice').textContent = '디스코드 초대링크가 저장되었습니다.';
+    });
+
+    $('saveAdminCodeBtn').addEventListener('click', () => {
+      const nextAdmin = $('adminCodeSetting').value.trim();
+      if (!nextAdmin) return;
+      state.adminCode = nextAdmin;
+      saveState();
+      $('adminNotice').textContent = '관리자 코드가 변경되었습니다.';
+    });
+
+    $('addOrUpdateCodeBtn').addEventListener('click', () => {
+      const code = $('newCodeField').value.trim().toUpperCase();
+      const platform = $('newPlatformField').value.trim();
+      if (!code || !platform) return;
+
+      const idx = state.codes.findIndex((c) => c.code === code);
+      if (idx >= 0) {
+        state.codes[idx].platform = platform;
+        $('adminNotice').textContent = `${code} 코드의 플랫폼이 ${platform}(으)로 변경되었습니다.`;
+      } else {
+        state.codes.push({ code, platform });
+        $('adminNotice').textContent = `${code} (${platform}) 초대코드가 추가되었습니다.`;
+      }
+
+      saveState();
+      $('newCodeField').value = '';
+      $('newPlatformField').value = '';
+      renderCodesTable();
+    });
+
+    function renderCodesTable() {
+      $('codesTbody').innerHTML =
+        state.codes
+          .map(
+            (item) => `
+          <tr>
+            <td><strong>${escapeHtml(item.code)}</strong></td>
+            <td>${escapeHtml(item.platform)}</td>
+            <td>
+              <button class="secondary" onclick="fillEditCode('${escapeAttr(item.code)}', '${escapeAttr(item.platform)}')">수정</button>
+              <button class="danger" onclick="removeCode('${escapeAttr(item.code)}')">삭제</button>
+            </td>
+          </tr>
+        `
+          )
+          .join('') || `<tr><td colspan="3">등록된 초대코드가 없습니다.</td></tr>`;
+    }
+
+    window.fillEditCode = function (code, platform) {
+      $('newCodeField').value = code;
+      $('newPlatformField').value = platform;
+      $('newPlatformField').focus();
+    };
+
+    window.removeCode = function (code) {
+      state.codes = state.codes.filter((c) => c.code !== code);
+      saveState();
+      renderCodesTable();
+    };
+
+    function renderPlatformFilter() {
+      const current = $('logPlatformSelect').value || 'ALL';
+      const platforms = [...new Set(state.logs.map((l) => l.platform).filter(Boolean))];
+      $('logPlatformSelect').innerHTML =
+        `<option value="ALL">전체 플랫폼</option>` +
+        platforms.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      if (platforms.includes(current)) {
+        $('logPlatformSelect').value = current;
+      }
+    }
+
+    $('logPlatformSelect').addEventListener('change', renderLogsTable);
+
+    function renderLogsTable() {
+      const selected = $('logPlatformSelect').value;
+      const rows =
+        selected === 'ALL'
+          ? state.logs
+          : state.logs.filter((l) => l.platform === selected);
+
+      $('logsTbody').innerHTML =
+        rows
+          .map(
+            (log) => `
+          <tr>
+            <td>${escapeHtml(log.time)}</td>
+            <td>${escapeHtml(log.discordId)}</td>
+            <td>${escapeHtml(log.code)}</td>
+            <td>${escapeHtml(log.platform)}</td>
+          </tr>
+        `
+          )
+          .join('') || `<tr><td colspan="4">접속 로그가 없습니다.</td></tr>`;
+    }
+
+    $('clearLogsBtn').addEventListener('click', () => {
+      state.logs = [];
+      saveState();
+      renderPlatformFilter();
+      renderLogsTable();
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
