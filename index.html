@@ -1,1425 +1,288 @@
 <!DOCTYPE html>
-<html lang="ko" class="dark">
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>디스코드 초대 게이트웨이</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Pretendard & Inter -->
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Pretendard', 'Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        discord: {
-                            bg: '#313338',
-                            darker: '#2b2d31',
-                            darkest: '#1e1f22',
-                            blurple: '#5865F2',
-                            blurpleHover: '#4752C4',
-                            green: '#23a559',
-                            red: '#da373c',
-                            text: '#dbdee1',
-                            muted: '#949ba4'
-                        }
-                    },
-                    animation: {
-                        'fade-in': 'fadeIn 0.3s ease-out forwards',
-                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both'
-                    },
-                    keyframes: {
-                        fadeIn: {
-                            '0%': { opacity: '0', transform: 'translateY(10px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                        shake: {
-                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
-                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
-                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
-                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #1e1f22;
-            color: #dbdee1;
-            background-image: radial-gradient(circle at 15% 50%, rgba(88, 101, 242, 0.08), transparent 25%),
-                              radial-gradient(circle at 85% 30%, rgba(35, 165, 89, 0.06), transparent 25%);
-        }
-        /* 커스텀 스크롤바 */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #2b2d31;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1a1b1e;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #4e5058;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>디스코드 초대코드 게이트</title>
+  <style>
+    :root {
+      --bg: #0f1219;
+      --card: #171c26;
+      --card-2: #1f2736;
+      --text: #eef2f7;
+      --muted: #98a2b3;
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --border: #2b3548;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .gate-box {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    p.desc { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button {
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.danger { background: var(--danger); }
+    .full-btn { width: 100%; margin-top: 6px; }
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      min-height: 20px;
+      color: var(--danger);
+    }
+    .msg.ok { color: var(--success); }
+    .shake { animation: shake 0.28s ease-in-out; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(88, 101, 242, 0.2);
+      color: #a5b4fc;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .invite-box {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .admin-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 640px) {
+      .row-3, .row-2 { grid-template-columns: 1fr; }
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .hidden { display: none; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-center items-center p-4 selection:bg-discord-blurple selection:text-white">
+<body>
+  <div class="container">
+    <!-- 1. 접속 화면 -->
+    <section id="gateView" class="gate-box">
+      <h1>초대코드 인증</h1>
+      <p class="desc">초대코드와 디스코드 아이디를 입력해 주세요.</p>
 
-    <!-- 토스트 알림 컨테이너 (alert 대신 사용) -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+      <div class="field">
+        <label for="codeInput">초대코드</label>
+        <input id="codeInput" type="text" placeholder="초대코드를 입력하세요" autocomplete="off" />
+      </div>
 
-    <!-- 커스텀 확인 모달 (confirm 대신 사용) -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="bg-discord-bg border border-white/10 rounded-xl max-w-sm w-full p-6 shadow-2xl animate-fade-in">
-            <h3 id="confirm-title" class="text-lg font-bold text-white mb-2">확인</h3>
-            <p id="confirm-message" class="text-sm text-discord-muted mb-6">정말 진행하시겠습니까?</p>
-            <div class="flex justify-end gap-3">
-                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-discord-text hover:bg-white/5 transition">취소</button>
-                <button id="confirm-ok-btn" class="px-4 py-2 rounded-lg text-sm font-medium bg-discord-red hover:bg-red-600 text-white transition">확인</button>
-            </div>
-        </div>
-    </div>
+      <div class="field">
+        <label for="discordIdInput">디스코드 아이디</label>
+        <input id="discordIdInput" type="text" placeholder="디스코드 아이디를 입력하세요" autocomplete="off" />
+      </div>
 
-    <!-- 밴 사유 입력 모달 -->
-    <div id="ban-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="bg-discord-bg border border-white/10 rounded-xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-10 h-10 rounded-xl bg-discord-red/20 text-discord-red flex items-center justify-center border border-discord-red/30">
-                    <i data-lucide="gavel" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h3 class="text-lg font-bold text-white">디스코드 유저 차단 (BAN)</h3>
-                    <p class="text-xs text-discord-muted">대상: <span id="ban-target-user" class="text-white font-semibold font-mono"></span></p>
-                </div>
-            </div>
-            <div class="mb-5">
-                <label for="ban-reason-input" class="block text-xs font-bold uppercase tracking-wider text-discord-muted mb-2">
-                    차단 사유 (선택)
-                </label>
-                <input type="text" id="ban-reason-input" placeholder="예: 초대코드 무단 유출 / 규칙 위반"
-                    class="w-full bg-discord-darkest text-white placeholder-discord-muted/60 text-sm rounded-xl px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-discord-red">
-            </div>
-            <div class="flex justify-end gap-3">
-                <button id="ban-cancel-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium text-discord-text hover:bg-white/5 transition cursor-pointer">취소</button>
-                <button id="ban-submit-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-discord-red hover:bg-red-600 text-white transition flex items-center gap-1.5 cursor-pointer">
-                    <i data-lucide="shield-ban" class="w-4 h-4"></i>
-                    <span>차단 실행</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 1. 초기 진입 화면 (게이트웨이 뷰) -->
-    <!-- ========================================== -->
-    <main id="view-gateway" class="w-full max-w-md animate-fade-in">
-        <div class="bg-discord-bg border border-white/5 rounded-2xl shadow-2xl p-6 sm:p-8">
-            <!-- 상단 아이콘 및 타이틀 -->
-            <div class="flex flex-col items-center text-center mb-8">
-                <div class="w-16 h-16 bg-discord-blurple/20 text-discord-blurple rounded-2xl flex items-center justify-center mb-4 shadow-inner border border-discord-blurple/30">
-                    <i data-lucide="shield-check" class="w-8 h-8"></i>
-                </div>
-                <h1 class="text-2xl font-bold text-white tracking-tight">커뮤니티 입장 인증</h1>
-                <p class="text-sm text-discord-muted mt-1.5">발급받은 초대코드와 디스코드 아이디를 입력해 주세요.</p>
-            </div>
-
-            <!-- 입력 폼 -->
-            <form id="gateway-form" class="space-y-5" novalidate>
-                <!-- 초대코드 입력 칸 -->
-                <div>
-                    <label for="input-code" class="block text-xs font-bold uppercase tracking-wider text-discord-muted mb-2">
-                        초대코드 <span class="text-discord-red">*</span>
-                    </label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-discord-muted">
-                            <i data-lucide="key-round" class="w-4 h-4"></i>
-                        </div>
-                        <input type="text" id="input-code" autocomplete="off" placeholder="초대코드를 입력하세요"
-                            class="w-full bg-discord-darkest text-white placeholder-discord-muted/60 text-sm rounded-xl pl-10 pr-4 py-3.5 border border-white/5 focus:outline-none focus:border-discord-blurple focus:ring-2 focus:ring-discord-blurple/30 transition uppercase">
-                    </div>
-                </div>
-
-                <!-- 디스코드 아이디 입력 칸 -->
-                <div>
-                    <label for="input-discord-id" class="block text-xs font-bold uppercase tracking-wider text-discord-muted mb-2">
-                        디스코드 아이디 또는 고유 ID <span class="text-discord-red">*</span>
-                    </label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-discord-muted">
-                            <i data-lucide="at-sign" class="w-4 h-4"></i>
-                        </div>
-                        <input type="text" id="input-discord-id" autocomplete="off" placeholder="예: username 또는 18자리 유저 고유 ID"
-                            class="w-full bg-discord-darkest text-white placeholder-discord-muted/60 text-sm rounded-xl pl-10 pr-4 py-3.5 border border-white/5 focus:outline-none focus:border-discord-blurple focus:ring-2 focus:ring-discord-blurple/30 transition">
-                    </div>
-                </div>
-
-                <!-- 에러 메시지 영역 -->
-                <div id="gateway-error" class="hidden items-center gap-2 text-xs font-medium text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl p-3">
-                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-                    <span id="gateway-error-text">올바르지 않은 초대코드입니다. 다시 시도해 주세요.</span>
-                </div>
-
-                <!-- 확인 버튼 -->
-                <button id="gateway-submit-btn" type="submit"
-                    class="w-full bg-discord-blurple hover:bg-discord-blurpleHover active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg shadow-discord-blurple/25 transition flex items-center justify-center gap-2 cursor-pointer">
-                    <span>확인 및 입장하기</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </button>
-            </form>
-        </div>
-
-        <!-- 테스트용 안내 가이드 (관리자 페이지에서 토글 가능) -->
-        <div id="demo-guide-box" class="mt-4 bg-discord-darker/80 border border-white/5 rounded-xl p-4 text-xs text-discord-muted">
-            <div class="flex items-center justify-between mb-2">
-                <span class="font-semibold text-discord-text flex items-center gap-1.5">
-                    <i data-lucide="info" class="w-3.5 h-3.5 text-discord-blurple"></i>
-                    테스트용 기본 코드 안내
-                </span>
-                <span class="text-[11px] bg-white/5 px-2 py-0.5 rounded text-discord-muted">관리자에서 숨김 가능</span>
-            </div>
-            <div id="demo-codes-list" class="flex flex-wrap gap-1.5 mt-2">
-                <!-- JS로 동적 렌더링 -->
-            </div>
-        </div>
-    </main>
-
-    <!-- ========================================== -->
-    <!-- 2. 인증 성공 화면 (디스코드 초대링크 뷰) -->
-    <!-- ========================================== -->
-    <section id="view-success" class="hidden w-full max-w-md animate-fade-in">
-        <div class="bg-discord-bg border border-white/5 rounded-2xl shadow-2xl p-6 sm:p-8 text-center">
-            <!-- 성공 아이콘 -->
-            <div class="w-16 h-16 bg-discord-green/20 text-discord-green rounded-full flex items-center justify-center mx-auto mb-4 border border-discord-green/30">
-                <i data-lucide="check-circle-2" class="w-9 h-9"></i>
-            </div>
-
-            <!-- 유입 플랫폼 배지 -->
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-discord-blurple/15 border border-discord-blurple/30 text-discord-blurple text-xs font-semibold mb-3">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span id="success-platform-badge">유튜브 인증 완료</span>
-            </div>
-
-            <h2 class="text-2xl font-bold text-white mb-2">환영합니다, <span id="success-user-id" class="text-discord-blurple">User</span>님!</h2>
-            <p class="text-sm text-discord-muted mb-6">정상적으로 초대코드가 확인되었습니다.<br>아래 링크를 통해 디스코드 서버에 입장해 주세요.</p>
-
-            <!-- 초대 링크 박스 -->
-            <div class="bg-discord-darkest border border-white/10 rounded-xl p-3.5 mb-6 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 overflow-hidden">
-                    <i data-lucide="link" class="w-4 h-4 text-discord-muted shrink-0"></i>
-                    <input type="text" id="success-invite-link" readonly value="https://discord.gg/example"
-                        class="bg-transparent text-sm text-white font-mono w-full focus:outline-none select-all">
-                </div>
-                <button id="btn-copy-link" type="button"
-                    class="shrink-0 bg-discord-bg hover:bg-white/10 text-discord-text text-xs font-medium px-3 py-2 rounded-lg border border-white/10 transition flex items-center gap-1.5 cursor-pointer">
-                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                    <span>복사</span>
-                </button>
-            </div>
-
-            <!-- 액션 버튼들 -->
-            <div class="space-y-3">
-                <a id="btn-open-discord" href="#" target="_blank" rel="noopener noreferrer"
-                    class="w-full bg-discord-green hover:bg-emerald-600 text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg shadow-discord-green/20 transition flex items-center justify-center gap-2">
-                    <span>디스코드 서버 바로가기</span>
-                    <i data-lucide="external-link" class="w-4 h-4"></i>
-                </a>
-
-                <button id="btn-back-to-gateway" type="button"
-                    class="w-full bg-transparent hover:bg-white/5 text-discord-muted hover:text-white text-xs font-medium py-2.5 px-4 rounded-xl transition">
-                    처음 화면으로 돌아가기
-                </button>
-            </div>
-        </div>
+      <button id="confirmBtn" class="full-btn">확인</button>
+      <div id="gateMessage" class="msg"></div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- 3. 관리자 대시보드 화면 -->
-    <!-- ========================================== -->
-    <section id="view-admin" class="hidden w-full max-w-5xl animate-fade-in my-4">
-        <div class="bg-discord-bg border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
-            <!-- 관리자 상단 헤더 -->
-            <header class="bg-discord-darker border-b border-white/5 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-discord-blurple/20 text-discord-blurple flex items-center justify-center border border-discord-blurple/30">
-                        <i data-lucide="settings-2" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-lg font-bold text-white flex items-center gap-2 flex-wrap">
-                            게이트웨이 관리자 패널
-                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-discord-blurple text-white">ADMIN</span>
-                            <span id="bot-status-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-discord-muted border border-white/10">
-                                로컬 모드
-                            </span>
-                        </h1>
-                        <p class="text-xs text-discord-muted">플랫폼별 초대코드 관리, 접속 로그 및 디스코드 서버 밴 제어</p>
-                    </div>
-                </div>
+    <!-- 2. 인증 성공 / 초대링크 화면 -->
+    <section id="successView" class="gate-box hidden">
+      <div id="resultPlatform" class="badge">PLATFORM</div>
+      <h2>초대코드가 확인되었습니다</h2>
+      <p class="desc"><strong id="resultUser"></strong> 님, 아래 링크로 디스코드 서버에 입장해 주세요.</p>
 
-                <div class="flex items-center gap-2.5">
-                    <button id="btn-sync-bot" type="button" title="봇 서버에서 최신 로그/설정 불러오기"
-                        class="hidden px-3.5 py-2 rounded-xl bg-discord-blurple/15 hover:bg-discord-blurple/25 text-discord-blurple text-xs font-semibold border border-discord-blurple/30 transition items-center gap-1.5 cursor-pointer">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                        <span>새로고침</span>
-                    </button>
-                    <button id="btn-admin-logout" type="button"
-                        class="px-4 py-2 rounded-xl bg-discord-darkest hover:bg-white/10 text-discord-text text-xs font-semibold border border-white/10 transition flex items-center gap-2 cursor-pointer">
-                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                        <span>게이트웨이로 돌아가기</span>
-                    </button>
-                </div>
-            </header>
+      <div class="invite-box">
+        <input id="inviteLinkOutput" type="text" readonly />
+        <button id="copyBtn" class="secondary">복사</button>
+      </div>
 
-            <!-- 관리자 탭 네비게이션 -->
-            <div class="bg-discord-darker/50 border-b border-white/5 px-6 flex gap-6 overflow-x-auto">
-                <button type="button" data-tab="logs" class="admin-tab-btn py-3.5 text-sm font-semibold border-b-2 border-discord-blurple text-white flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
-                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
-                    <span>접속 로그 & 밴 관리</span>
-                    <span id="log-count-badge" class="ml-1 bg-discord-darkest text-discord-text text-xs px-2 py-0.5 rounded-full">0</span>
-                </button>
-                <button type="button" data-tab="codes" class="admin-tab-btn py-3.5 text-sm font-semibold border-b-2 border-transparent text-discord-muted hover:text-discord-text flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
-                    <i data-lucide="key" class="w-4 h-4"></i>
-                    <span>초대코드 및 설정</span>
-                </button>
-                <button type="button" data-tab="bot" class="admin-tab-btn py-3.5 text-sm font-semibold border-b-2 border-transparent text-discord-muted hover:text-discord-text flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
-                    <i data-lucide="bot" class="w-4 h-4"></i>
-                    <span>디스코드 봇 API 연동</span>
-                </button>
-            </div>
-
-            <!-- 탭 1: 접속 로그 & 밴 관리 -->
-            <div id="admin-panel-logs" class="p-6 space-y-4">
-                <!-- 필터, 검색 및 초기화 바 -->
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-discord-darker p-4 rounded-xl border border-white/5">
-                    <div class="flex items-center gap-2.5 flex-wrap flex-1">
-                        <select id="log-platform-filter" class="bg-discord-darkest text-white text-xs rounded-lg px-3 py-2 border border-white/10 focus:outline-none focus:border-discord-blurple">
-                            <option value="ALL">전체 플랫폼 보기</option>
-                        </select>
-                        <div class="relative flex-1 min-w-[180px] max-w-xs">
-                            <i data-lucide="search" class="w-3.5 h-3.5 text-discord-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="log-search-input" placeholder="디스코드 아이디 또는 코드 검색..."
-                                class="w-full bg-discord-darkest text-white text-xs rounded-lg pl-8 pr-3 py-2 border border-white/10 focus:outline-none focus:border-discord-blurple">
-                        </div>
-                    </div>
-
-                    <button id="btn-clear-logs" type="button"
-                        class="bg-discord-red/10 hover:bg-discord-red text-discord-red hover:text-white border border-discord-red/30 text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        <span>전체 로그 초기화</span>
-                    </button>
-                </div>
-
-                <!-- 로그 테이블 -->
-                <div class="bg-discord-darker rounded-xl border border-white/5 overflow-hidden">
-                    <div class="overflow-x-auto max-h-[450px]">
-                        <table class="w-full text-left border-collapse">
-                            <thead class="bg-discord-darkest sticky top-0 z-10">
-                                <tr class="border-b border-white/10 text-xs uppercase text-discord-muted">
-                                    <th class="py-3.5 px-4 font-semibold">접속 일시</th>
-                                    <th class="py-3.5 px-4 font-semibold">디스코드 아이디</th>
-                                    <th class="py-3.5 px-4 font-semibold">초대코드</th>
-                                    <th class="py-3.5 px-4 font-semibold">유입 플랫폼</th>
-                                    <th class="py-3.5 px-4 font-semibold">상태</th>
-                                    <th class="py-3.5 px-4 font-semibold text-right">관리</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-logs-tbody" class="divide-y divide-white/5 text-sm">
-                                <!-- JS로 동적 렌더링 -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 탭 2: 초대코드 및 설정 관리 -->
-            <div id="admin-panel-codes" class="hidden p-6 space-y-8">
-                <!-- 상단 기본 설정 (디스코드 링크, 관리용 코드, 가이드 표시) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- 디스코드 초대링크 설정 -->
-                    <div class="bg-discord-darker p-5 rounded-xl border border-white/5">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-discord-muted mb-2">
-                            디스코드 초대 링크 URL
-                        </label>
-                        <div class="flex gap-2">
-                            <input type="url" id="admin-discord-link" placeholder="https://discord.gg/..."
-                                class="flex-1 bg-discord-darkest text-white text-sm rounded-lg px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-discord-blurple">
-                            <button id="btn-save-discord-link" type="button"
-                                class="bg-discord-blurple hover:bg-discord-blurpleHover text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition shrink-0 cursor-pointer">
-                                저장
-                            </button>
-                        </div>
-                        <p class="text-[11px] text-discord-muted mt-2">인증 성공 시 사용자에게 노출되는 디스코드 서버 초대 주소입니다.</p>
-                    </div>
-
-                    <!-- 관리용 코드 설정 -->
-                    <div class="bg-discord-darker p-5 rounded-xl border border-white/5">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-discord-muted mb-2">
-                            관리자 페이지 접속 코드
-                        </label>
-                        <div class="flex gap-2">
-                            <input type="text" id="admin-master-code" placeholder="ADMIN2026"
-                                class="flex-1 bg-discord-darkest text-white text-sm rounded-lg px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-discord-blurple uppercase font-mono">
-                            <button id="btn-save-master-code" type="button"
-                                class="bg-discord-blurple hover:bg-discord-blurpleHover text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition shrink-0 cursor-pointer">
-                                변경
-                            </button>
-                        </div>
-                        <div class="flex items-center justify-between mt-3 pt-2 border-t border-white/5">
-                            <span class="text-xs text-discord-muted">메인 화면에 테스트 코드 안내 표시</span>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" id="toggle-demo-guide" class="sr-only peer" checked>
-                                <div class="w-9 h-5 bg-discord-darkest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-discord-green"></div>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 플랫폼별 초대코드 관리 영역 -->
-                <div class="bg-discord-darker p-5 rounded-xl border border-white/5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                        <div>
-                            <h3 class="text-base font-bold text-white">플랫폼별 초대코드 목록</h3>
-                            <p class="text-xs text-discord-muted">각 플랫폼에 할당된 초대코드를 추가하거나 변경할 수 있습니다.</p>
-                        </div>
-                    </div>
-
-                    <!-- 새 플랫폼 + 초대코드 추가 폼 -->
-                    <form id="form-add-code" class="flex flex-col sm:flex-row gap-3 mb-6 bg-discord-darkest p-3.5 rounded-xl border border-white/5">
-                        <div class="flex-1">
-                            <input type="text" id="new-platform-name" placeholder="플랫폼 이름 (예: 유튜브, 치지직, X)" required
-                                class="w-full bg-discord-bg text-white text-sm rounded-lg px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-discord-blurple">
-                        </div>
-                        <div class="flex-1">
-                            <input type="text" id="new-invite-code" placeholder="초대코드 (예: YT2026)" required
-                                class="w-full bg-discord-bg text-white text-sm rounded-lg px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-discord-blurple uppercase font-mono">
-                        </div>
-                        <button type="submit"
-                            class="bg-discord-green hover:bg-emerald-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>코드 추가</span>
-                        </button>
-                    </form>
-
-                    <!-- 등록된 코드 리스트 테이블 -->
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="border-b border-white/10 text-xs uppercase text-discord-muted">
-                                    <th class="py-3 px-4 font-semibold">플랫폼</th>
-                                    <th class="py-3 px-4 font-semibold">초대코드 (클릭하여 수정)</th>
-                                    <th class="py-3 px-4 font-semibold text-right">관리</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-codes-tbody" class="divide-y divide-white/5 text-sm">
-                                <!-- JS로 동적 렌더링 -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 탭 3: 디스코드 봇 API 연동 -->
-            <div id="admin-panel-bot" class="hidden p-6 space-y-6">
-                <div class="bg-discord-darker p-6 rounded-xl border border-white/5 space-y-5">
-                    <div class="flex items-start gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-discord-blurple/20 text-discord-blurple flex items-center justify-center shrink-0">
-                            <i data-lucide="server" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-base font-bold text-white">백엔드 디스코드 봇 서버 연동</h3>
-                            <p class="text-xs text-discord-muted mt-1">
-                                운영 중인 Node.js 봇 서버의 주소를 입력하면 실제 디스코드 서버 밴(BAN) 실행 및 모든 기기 간 로그 동기화가 활성화됩니다.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                        <div>
-                            <label for="bot-api-url" class="block text-xs font-bold uppercase tracking-wider text-discord-muted mb-2">
-                                봇 API 서버 URL
-                            </label>
-                            <input type="url" id="bot-api-url" placeholder="예: https://my-discord-bot.onrender.com"
-                                class="w-full bg-discord-darkest text-white text-sm rounded-xl px-4 py-3 border border-white/10 focus:outline-none focus:border-discord-blurple font-mono">
-                            <p class="text-[11px] text-discord-muted mt-1.5">비워두면 브라우저 내부(로컬 모드)로만 동작합니다.</p>
-                        </div>
-
-                        <div>
-                            <label for="bot-api-secret" class="block text-xs font-bold uppercase tracking-wider text-discord-muted mb-2">
-                                API 시크릿 키 (x-api-secret)
-                            </label>
-                            <input type="password" id="bot-api-secret" placeholder="봇 서버에 설정한 ADMIN_API_SECRET 입력"
-                                class="w-full bg-discord-darkest text-white text-sm rounded-xl px-4 py-3 border border-white/10 focus:outline-none focus:border-discord-blurple font-mono">
-                            <p class="text-[11px] text-discord-muted mt-1.5">외부인의 무단 밴 요청을 차단하기 위한 인증 암호입니다.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-white/5">
-                        <button id="btn-test-bot-api" type="button"
-                            class="px-4 py-2.5 rounded-xl bg-discord-darkest hover:bg-white/10 text-discord-text text-xs font-semibold border border-white/10 transition flex items-center gap-2 cursor-pointer">
-                            <i data-lucide="activity" class="w-4 h-4 text-discord-green"></i>
-                            <span>연동 테스트 및 동기화</span>
-                        </button>
-                        <button id="btn-save-bot-api" type="button"
-                            class="px-5 py-2.5 rounded-xl bg-discord-blurple hover:bg-discord-blurpleHover text-white text-xs font-semibold transition flex items-center gap-2 cursor-pointer">
-                            <i data-lucide="save" class="w-4 h-4"></i>
-                            <span>연동 설정 저장</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <a id="openDiscordBtn" href="#" target="_blank" rel="noopener noreferrer">
+        <button class="full-btn">디스코드 초대링크 열기</button>
+      </a>
+      <button id="resetBtn" class="secondary full-btn">처음으로</button>
     </section>
 
-    <script>
-        /**
-         * 애플리케이션 상태 및 LocalStorage / 봇 API 연동 모듈
-         */
-        const STORAGE_KEYS = {
-            CODES: 'dg_invite_codes_v1',
-            ADMIN_CODE: 'dg_admin_code_v1',
-            DISCORD_LINK: 'dg_discord_link_v1',
-            LOGS: 'dg_access_logs_v1',
-            SHOW_GUIDE: 'dg_show_guide_v1',
-            BOT_URL: 'dg_bot_api_url_v1',
-            BOT_SECRET: 'dg_bot_api_secret_v1'
-        };
-
-        // 초기 데모 데이터
-        const DEFAULT_DATA = {
-            codes: [
-                { id: 'c1', platform: '유튜브', code: 'YT2026' },
-                { id: 'c2', platform: '치지직', code: 'CHZZK01' },
-                { id: 'c3', platform: 'X (트위터)', code: 'X2026' },
-                { id: 'c4', platform: '네이버 블로그', code: 'BLOG77' }
-            ],
-            adminCode: 'ADMIN2026',
-            discordLink: 'https://discord.gg/community-welcome',
-            showGuide: true,
-            botUrl: '',
-            botSecret: '',
-            logs: [
-                {
-                    id: 'l1',
-                    timestamp: new Date(Date.now() - 3600000 * 5).toLocaleString('ko-KR'),
-                    discordId: 'pixel_master#1024',
-                    code: 'YT2026',
-                    platform: '유튜브',
-                    banned: false
-                },
-                {
-                    id: 'l2',
-                    timestamp: new Date(Date.now() - 3600000 * 2).toLocaleString('ko-KR'),
-                    discordId: 'chzzk_viewer',
-                    code: 'CHZZK01',
-                    platform: '치지직',
-                    banned: false
-                }
-            ]
-        };
-
-        // 전역 상태 객체
-        let appState = {
-            codes: [],
-            adminCode: '',
-            discordLink: '',
-            showGuide: true,
-            botUrl: '',
-            botSecret: '',
-            logs: []
-        };
-
-        // 상태 초기화 및 로드
-        function loadState() {
-            try {
-                const savedCodes = localStorage.getItem(STORAGE_KEYS.CODES);
-                const savedAdmin = localStorage.getItem(STORAGE_KEYS.ADMIN_CODE);
-                const savedLink = localStorage.getItem(STORAGE_KEYS.DISCORD_LINK);
-                const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
-                const savedGuide = localStorage.getItem(STORAGE_KEYS.SHOW_GUIDE);
-                const savedBotUrl = localStorage.getItem(STORAGE_KEYS.BOT_URL);
-                const savedBotSecret = localStorage.getItem(STORAGE_KEYS.BOT_SECRET);
-
-                appState.codes = savedCodes ? JSON.parse(savedCodes) : [...DEFAULT_DATA.codes];
-                appState.adminCode = savedAdmin || DEFAULT_DATA.adminCode;
-                appState.discordLink = savedLink || DEFAULT_DATA.discordLink;
-                appState.logs = savedLogs ? JSON.parse(savedLogs) : [...DEFAULT_DATA.logs];
-                appState.showGuide = savedGuide !== null ? JSON.parse(savedGuide) : DEFAULT_DATA.showGuide;
-                appState.botUrl = savedBotUrl || '';
-                appState.botSecret = savedBotSecret || '';
-
-                saveState();
-            } catch (e) {
-                console.error('데이터 로드 중 오류:', e);
-                appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
-            }
-        }
-
-        // 상태 저장 (로컬 + 봇 서버 설정 동기화)
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.CODES, JSON.stringify(appState.codes));
-                localStorage.setItem(STORAGE_KEYS.ADMIN_CODE, appState.adminCode);
-                localStorage.setItem(STORAGE_KEYS.DISCORD_LINK, appState.discordLink);
-                localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(appState.logs));
-                localStorage.setItem(STORAGE_KEYS.SHOW_GUIDE, JSON.stringify(appState.showGuide));
-                localStorage.setItem(STORAGE_KEYS.BOT_URL, appState.botUrl);
-                localStorage.setItem(STORAGE_KEYS.BOT_SECRET, appState.botSecret);
-            } catch (e) {
-                console.error('데이터 저장 중 오류:', e);
-            }
-        }
-
-        // 봇 API 설정이 활성화되어 있는지 확인
-        function isBotConnected() {
-            return Boolean(appState.botUrl && appState.botUrl.trim().startsWith('http'));
-        }
-
-        // 봇 서버에 설정(코드, 초대링크) 동기화 푸시
-        async function syncSettingsToBot() {
-            if (!isBotConnected()) return;
-            try {
-                const baseUrl = appState.botUrl.replace(/\/+$/, '');
-                await fetch(`${baseUrl}/api/admin/settings`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-api-secret': appState.botSecret
-                    },
-                    body: JSON.stringify({
-                        inviteUrl: appState.discordLink,
-                        codes: appState.codes.map(c => ({ code: c.code, platform: c.platform }))
-                    })
-                });
-            } catch (err) {
-                console.warn('봇 서버 설정 동기화 실패:', err);
-            }
-        }
-
-        // 봇 서버에서 최신 로그 및 설정 가져오기
-        async function fetchFromBotServer(showSuccessToast = false) {
-            if (!isBotConnected()) return false;
-            try {
-                const baseUrl = appState.botUrl.replace(/\/+$/, '');
-                const res = await fetch(`${baseUrl}/api/admin/data`, {
-                    headers: { 'x-api-secret': appState.botSecret }
-                });
-                const json = await res.json();
-                if (!res.ok || !json.ok) {
-                    throw new Error(json.message || '서버 응답 오류');
-                }
-
-                if (json.data.inviteUrl) appState.discordLink = json.data.inviteUrl;
-                if (Array.isArray(json.data.codes) && json.data.codes.length > 0) {
-                    appState.codes = json.data.codes.map((c, idx) => ({
-                        id: 'c_' + idx + '_' + Date.now(),
-                        platform: c.platform,
-                        code: c.code
-                    }));
-                }
-                if (Array.isArray(json.data.logs)) {
-                    appState.logs = json.data.logs.map(l => ({
-                        id: l.id,
-                        timestamp: l.timestamp,
-                        discordId: l.discordUser || l.discordId,
-                        code: l.code,
-                        platform: l.platform,
-                        banned: Boolean(l.banned)
-                    }));
-                }
-                saveState();
-                if (showSuccessToast) showToast('봇 서버와 데이터가 동기화되었습니다.', 'success');
-                return true;
-            } catch (err) {
-                if (showSuccessToast) showToast(`연동 실패: ${err.message}`, 'error');
-                return false;
-            }
-        }
-
-        /**
-         * UI 유틸리티 (토스트 알림, 커스텀 모달, 뷰 전환)
-         */
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            const colors = {
-                success: 'bg-discord-green text-white border-emerald-400/30',
-                error: 'bg-discord-red text-white border-red-400/30',
-                info: 'bg-discord-blurple text-white border-indigo-400/30'
-            };
-
-            const iconName = type === 'success' ? 'check-circle' : (type === 'error' ? 'alert-circle' : 'info');
-
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold animate-fade-in ${colors[type] || colors.info}`;
-            toast.innerHTML = `
-                <i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i>
-                <span>${message}</span>
-            `;
-
-            container.appendChild(toast);
-            lucide.createIcons();
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(-10px)';
-                toast.style.transition = 'all 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        // 커스텀 Confirm 다이얼로그
-        function showConfirm(title, message, onConfirm) {
-            const modal = document.getElementById('confirm-modal');
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            const cleanup = () => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            };
-
-            const okBtn = document.getElementById('confirm-ok-btn');
-            const cancelBtn = document.getElementById('confirm-cancel-btn');
-
-            // 기존 리스너 제거를 위해 복제
-            const newOk = okBtn.cloneNode(true);
-            const newCancel = cancelBtn.cloneNode(true);
-            okBtn.parentNode.replaceChild(newOk, okBtn);
-            cancelBtn.parentNode.replaceChild(newCancel, cancelBtn);
-
-            newOk.addEventListener('click', () => {
-                cleanup();
-                onConfirm();
-            });
-            newCancel.addEventListener('click', cleanup);
-        }
-
-        // 화면 전환 함수
-        function switchView(viewName) {
-            const views = ['gateway', 'success', 'admin'];
-            views.forEach(v => {
-                const el = document.getElementById(`view-${v}`);
-                if (v === viewName) {
-                    el.classList.remove('hidden');
-                } else {
-                    el.classList.add('hidden');
-                }
-            });
-
-            if (viewName === 'gateway') {
-                renderDemoGuide();
-                document.getElementById('gateway-error').classList.add('hidden');
-            } else if (viewName === 'admin') {
-                renderAdminPanel();
-            }
-            lucide.createIcons();
-        }
-
-        // 플랫폼별 배지 색상 매핑 헬퍼
-        function getPlatformBadgeStyle(platform) {
-            const p = platform.toLowerCase();
-            if (p.includes('유튜브') || p.includes('youtube')) {
-                return 'bg-red-500/15 text-red-400 border-red-500/30';
-            } else if (p.includes('치지직') || p.includes('chzzk') || p.includes('네이버')) {
-                return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
-            } else if (p.includes('트위치') || p.includes('twitch')) {
-                return 'bg-purple-500/15 text-purple-400 border-purple-500/30';
-            } else if (p.includes('트위터') || p.includes('x')) {
-                return 'bg-sky-500/15 text-sky-400 border-sky-500/30';
-            }
-            return 'bg-discord-blurple/15 text-discord-blurple border-discord-blurple/30';
-        }
-
-        /**
-         * 1. 게이트웨이 (초기 화면) 로직
-         */
-        function renderDemoGuide() {
-            const guideBox = document.getElementById('demo-guide-box');
-            const listEl = document.getElementById('demo-codes-list');
-
-            if (!appState.showGuide) {
-                guideBox.classList.add('hidden');
-                return;
-            }
-            guideBox.classList.remove('hidden');
-
-            let html = appState.codes.map(item => `
-                <button type="button" onclick="fillDemoCode('${item.code}')" 
-                    class="px-2.5 py-1 rounded-md bg-discord-darkest hover:bg-white/10 border border-white/5 text-[11px] text-discord-text transition cursor-pointer flex items-center gap-1">
-                    <span class="text-discord-muted">${escapeHtml(item.platform)}:</span>
-                    <span class="font-mono font-semibold text-white">${escapeHtml(item.code)}</span>
-                </button>
-            `).join('');
-
-            html += `
-                <button type="button" onclick="fillDemoCode('${appState.adminCode}', true)" 
-                    class="px-2.5 py-1 rounded-md bg-discord-blurple/15 hover:bg-discord-blurple/25 border border-discord-blurple/30 text-[11px] text-discord-blurple transition cursor-pointer flex items-center gap-1">
-                    <span>관리자:</span>
-                    <span class="font-mono font-semibold">${escapeHtml(appState.adminCode)}</span>
-                </button>
-            `;
-
-            listEl.innerHTML = html;
-        }
-
-        // 데모 뱃지 클릭 시 자동 입력 편의 기능
-        window.fillDemoCode = function(code, isAdmin = false) {
-            const codeInput = document.getElementById('input-code');
-            const idInput = document.getElementById('input-discord-id');
-            codeInput.value = code;
-            if (!idInput.value.trim()) {
-                idInput.value = isAdmin ? 'admin_user' : 'guest_user#1234';
-            }
-            codeInput.focus();
-        };
-
-        // 게이트웨이 폼 제출 이벤트
-        document.getElementById('gateway-form').addEventListener('submit', async function(e) {
-            e.preventDefault();
-
-            const codeInput = document.getElementById('input-code');
-            const idInput = document.getElementById('input-discord-id');
-            const errorBox = document.getElementById('gateway-error');
-            const errorText = document.getElementById('gateway-error-text');
-            const submitBtn = document.getElementById('gateway-submit-btn');
-            const card = document.querySelector('#view-gateway > div');
-
-            const enteredCode = codeInput.value.trim().toUpperCase();
-            const enteredId = idInput.value.trim();
-
-            // 에러 표시 헬퍼
-            const triggerError = (msg) => {
-                errorText.textContent = msg;
-                errorBox.classList.remove('hidden');
-                errorBox.classList.add('flex');
-                card.classList.remove('animate-shake');
-                void card.offsetWidth;
-                card.classList.add('animate-shake');
-            };
-
-            // 1. 관리용 코드 확인
-            if (enteredCode && enteredCode === appState.adminCode.toUpperCase()) {
-                errorBox.classList.add('hidden');
-                codeInput.value = '';
-                showToast('관리자 모드로 접속했습니다.', 'info');
-                if (isBotConnected()) {
-                    await fetchFromBotServer(false);
-                }
-                switchView('admin');
-                return;
-            }
-
-            // 2. 유효성 검사
-            if (!enteredCode && !enteredId) {
-                triggerError('초대코드와 디스코드 아이디를 모두 입력해 주세요.');
-                codeInput.focus();
-                return;
-            }
-            if (!enteredCode) {
-                triggerError('초대코드를 입력해 주세요.');
-                codeInput.focus();
-                return;
-            }
-            if (!enteredId) {
-                triggerError('디스코드 아이디를 입력해 주세요.');
-                idInput.focus();
-                return;
-            }
-
-            // 3-A. 봇 서버가 연동되어 있는 경우 서버 API로 검증 요청
-            if (isBotConnected()) {
-                submitBtn.disabled = true;
-                submitBtn.classList.add('opacity-70');
-                try {
-                    const baseUrl = appState.botUrl.replace(/\/+$/, '');
-                    const res = await fetch(`${baseUrl}/api/verify`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ code: enteredCode, discordUser: enteredId })
-                    });
-                    const json = await res.json();
-                    if (res.ok && json.ok) {
-                        errorBox.classList.add('hidden');
-                        document.getElementById('success-platform-badge').textContent = `${json.platform} 유입 인증 완료`;
-                        document.getElementById('success-user-id').textContent = enteredId;
-                        document.getElementById('success-invite-link').value = json.inviteUrl || appState.discordLink;
-                        document.getElementById('btn-open-discord').href = json.inviteUrl || appState.discordLink;
-                        codeInput.value = '';
-                        idInput.value = '';
-                        switchView('success');
-                    } else {
-                        triggerError(json.message || '올바르지 않은 초대코드입니다. 다시 시도해 주세요.');
-                        codeInput.select();
-                    }
-                } catch (err) {
-                    triggerError('봇 서버와 통신할 수 없습니다. 잠시 후 다시 시도해 주세요.');
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.classList.remove('opacity-70');
-                }
-                return;
-            }
-
-            // 3-B. 로컬 모드 검증
-            const matched = appState.codes.find(c => c.code.toUpperCase() === enteredCode);
-
-            if (matched) {
-                errorBox.classList.add('hidden');
-
-                const newLog = {
-                    id: 'log_' + Date.now(),
-                    timestamp: new Date().toLocaleString('ko-KR', {
-                        year: 'numeric', month: '2-digit', day: '2-digit',
-                        hour: '2-digit', minute: '2-digit', second: '2-digit'
-                    }),
-                    discordId: enteredId,
-                    code: matched.code,
-                    platform: matched.platform,
-                    banned: false
-                };
-                appState.logs.unshift(newLog);
-                saveState();
-
-                document.getElementById('success-platform-badge').textContent = `${matched.platform} 유입 인증 완료`;
-                document.getElementById('success-user-id').textContent = enteredId;
-                document.getElementById('success-invite-link').value = appState.discordLink;
-                document.getElementById('btn-open-discord').href = appState.discordLink;
-
-                codeInput.value = '';
-                idInput.value = '';
-
-                switchView('success');
-            } else {
-                triggerError('올바르지 않은 초대코드입니다. 다시 시도해 주세요.');
-                codeInput.select();
-            }
-        });
-
-        /**
-         * 2. 성공 화면 이벤트
-         */
-        document.getElementById('btn-copy-link').addEventListener('click', function() {
-            const linkInput = document.getElementById('success-invite-link');
-            linkInput.select();
-            linkInput.setSelectionRange(0, 99999);
-            
-            try {
-                document.execCommand('copy');
-                showToast('초대 링크가 클립보드에 복사되었습니다!', 'success');
-            } catch (err) {
-                showToast('복사에 실패했습니다. 직접 링크를 선택해 복사해 주세요.', 'error');
-            }
-        });
-
-        document.getElementById('btn-back-to-gateway').addEventListener('click', () => {
-            switchView('gateway');
-        });
-
-        /**
-         * 3. 관리자 페이지 로직
-         */
-        function updateBotStatusUI() {
-            const badge = document.getElementById('bot-status-badge');
-            const syncBtn = document.getElementById('btn-sync-bot');
-            if (isBotConnected()) {
-                badge.textContent = '봇 API 연동됨';
-                badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-discord-green/20 text-discord-green border border-discord-green/30';
-                syncBtn.classList.remove('hidden');
-                syncBtn.classList.add('flex');
-            } else {
-                badge.textContent = '로컬 모드';
-                badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-discord-muted border border-white/10';
-                syncBtn.classList.add('hidden');
-                syncBtn.classList.remove('flex');
-            }
-        }
-
-        function renderAdminPanel() {
-            updateBotStatusUI();
-
-            // 기본 설정 값 채우기
-            document.getElementById('admin-discord-link').value = appState.discordLink;
-            document.getElementById('admin-master-code').value = appState.adminCode;
-            document.getElementById('toggle-demo-guide').checked = appState.showGuide;
-            document.getElementById('bot-api-url').value = appState.botUrl;
-            document.getElementById('bot-api-secret').value = appState.botSecret;
-
-            renderLogsTable();
-            renderCodesTable();
-        }
-
-        // 탭 전환
-        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.dataset.tab;
-                
-                document.querySelectorAll('.admin-tab-btn').forEach(b => {
-                    b.classList.remove('border-discord-blurple', 'text-white');
-                    b.classList.add('border-transparent', 'text-discord-muted');
-                });
-                btn.classList.add('border-discord-blurple', 'text-white');
-                btn.classList.remove('border-transparent', 'text-discord-muted');
-
-                document.getElementById('admin-panel-logs').classList.toggle('hidden', target !== 'logs');
-                document.getElementById('admin-panel-codes').classList.toggle('hidden', target !== 'codes');
-                document.getElementById('admin-panel-bot').classList.toggle('hidden', target !== 'bot');
-
-                if (target === 'logs') renderLogsTable();
-                if (target === 'codes') renderCodesTable();
-            });
-        });
-
-        // 봇 데이터 수동 새로고침
-        document.getElementById('btn-sync-bot').addEventListener('click', async () => {
-            await fetchFromBotServer(true);
-            renderAdminPanel();
-        });
-
-        // 봇 API 설정 저장 및 테스트
-        document.getElementById('btn-save-bot-api').addEventListener('click', async () => {
-            appState.botUrl = document.getElementById('bot-api-url').value.trim();
-            appState.botSecret = document.getElementById('bot-api-secret').value.trim();
-            saveState();
-            updateBotStatusUI();
-            if (isBotConnected()) {
-                await fetchFromBotServer(true);
-                renderAdminPanel();
-            } else {
-                showToast('로컬 모드로 전환되었습니다.', 'info');
-            }
-        });
-
-        document.getElementById('btn-test-bot-api').addEventListener('click', async () => {
-            const tempUrl = document.getElementById('bot-api-url').value.trim();
-            const tempSecret = document.getElementById('bot-api-secret').value.trim();
-            if (!tempUrl) {
-                showToast('테스트할 봇 서버 URL을 입력해 주세요.', 'error');
-                return;
-            }
-            appState.botUrl = tempUrl;
-            appState.botSecret = tempSecret;
-            saveState();
-            updateBotStatusUI();
-            const ok = await fetchFromBotServer(true);
-            if (ok) renderAdminPanel();
-        });
-
-        // 로그아웃 (메인으로)
-        document.getElementById('btn-admin-logout').addEventListener('click', () => {
-            switchView('gateway');
-        });
-
-        // 디스코드 초대 링크 저장
-        document.getElementById('btn-save-discord-link').addEventListener('click', async () => {
-            const val = document.getElementById('admin-discord-link').value.trim();
-            if (!val) {
-                showToast('디스코드 링크를 입력해 주세요.', 'error');
-                return;
-            }
-            appState.discordLink = val;
-            saveState();
-            await syncSettingsToBot();
-            showToast('디스코드 초대 링크가 저장되었습니다.', 'success');
-        });
-
-        // 관리용 코드 변경
-        document.getElementById('btn-save-master-code').addEventListener('click', () => {
-            const val = document.getElementById('admin-master-code').value.trim().toUpperCase();
-            if (!val) {
-                showToast('관리자 코드를 입력해 주세요.', 'error');
-                return;
-            }
-            // 일반 초대코드와 중복 방지
-            if (appState.codes.some(c => c.code.toUpperCase() === val)) {
-                showToast('이미 일반 초대코드로 사용 중인 코드입니다.', 'error');
-                return;
-            }
-            appState.adminCode = val;
-            document.getElementById('admin-master-code').value = val;
-            saveState();
-            showToast('관리자 접속 코드가 변경되었습니다.', 'success');
-        });
-
-        // 테스트 가이드 표시 토글
-        document.getElementById('toggle-demo-guide').addEventListener('change', (e) => {
-            appState.showGuide = e.target.checked;
-            saveState();
-            showToast(appState.showGuide ? '메인 화면에 테스트 안내가 표시됩니다.' : '메인 화면의 테스트 안내를 숨겼습니다.', 'info');
-        });
-
-        // 새로운 플랫폼 + 초대코드 추가
-        document.getElementById('form-add-code').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const platformInput = document.getElementById('new-platform-name');
-            const codeInput = document.getElementById('new-invite-code');
-
-            const platform = platformInput.value.trim();
-            const code = codeInput.value.trim().toUpperCase();
-
-            if (!platform || !code) {
-                showToast('플랫폼 이름과 초대코드를 모두 입력해 주세요.', 'error');
-                return;
-            }
-
-            if (code === appState.adminCode.toUpperCase()) {
-                showToast('관리자 코드와 동일한 코드는 사용할 수 없습니다.', 'error');
-                return;
-            }
-
-            if (appState.codes.some(c => c.code.toUpperCase() === code)) {
-                showToast('이미 등록된 초대코드입니다. 다른 코드를 입력해 주세요.', 'error');
-                return;
-            }
-
-            appState.codes.push({
-                id: 'c_' + Date.now(),
-                platform,
-                code
-            });
-
-            saveState();
-            await syncSettingsToBot();
-            platformInput.value = '';
-            codeInput.value = '';
-            renderCodesTable();
-            showToast(`[${platform}] 초대코드가 추가되었습니다.`, 'success');
-        });
-
-        // 초대코드 테이블 렌더링
-        function renderCodesTable() {
-            const tbody = document.getElementById('admin-codes-tbody');
-            
-            if (appState.codes.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="3" class="py-8 text-center text-discord-muted text-xs">
-                            등록된 초대코드가 없습니다. 위 폼에서 새 초대코드를 추가해 주세요.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = appState.codes.map(item => {
-                const badgeClass = getPlatformBadgeStyle(item.platform);
-                return `
-                    <tr class="hover:bg-white/[0.02] transition">
-                        <td class="py-3.5 px-4">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${badgeClass}">
-                                ${escapeHtml(item.platform)}
-                            </span>
-                        </td>
-                        <td class="py-3.5 px-4">
-                            <div class="flex items-center gap-2 max-w-xs">
-                                <input type="text" id="edit-code-${item.id}" value="${escapeHtml(item.code)}"
-                                    class="bg-discord-darkest text-white font-mono text-xs px-3 py-1.5 rounded-lg border border-white/10 focus:outline-none focus:border-discord-blurple uppercase w-36">
-                                <button type="button" onclick="updateInviteCode('${item.id}')"
-                                    class="bg-discord-blurple/20 hover:bg-discord-blurple text-discord-blurple hover:text-white text-xs font-medium px-2.5 py-1.5 rounded-lg transition cursor-pointer">
-                                    변경
-                                </button>
-                            </div>
-                        </td>
-                        <td class="py-3.5 px-4 text-right">
-                            <button type="button" onclick="deleteInviteCode('${item.id}')"
-                                class="text-discord-muted hover:text-discord-red p-1.5 rounded-lg hover:bg-discord-red/10 transition cursor-pointer" title="삭제">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        // 기존 초대코드 수정(변경)
-        window.updateInviteCode = async function(id) {
-            const input = document.getElementById(`edit-code-${id}`);
-            const newCode = input.value.trim().toUpperCase();
-
-            if (!newCode) {
-                showToast('초대코드는 비워둘 수 없습니다.', 'error');
-                renderCodesTable();
-                return;
-            }
-
-            if (newCode === appState.adminCode.toUpperCase()) {
-                showToast('관리자 코드와 중복될 수 없습니다.', 'error');
-                renderCodesTable();
-                return;
-            }
-
-            const duplicate = appState.codes.find(c => c.id !== id && c.code.toUpperCase() === newCode);
-            if (duplicate) {
-                showToast(`이미 [${duplicate.platform}]에서 사용 중인 코드입니다.`, 'error');
-                renderCodesTable();
-                return;
-            }
-
-            const target = appState.codes.find(c => c.id === id);
-            if (target) {
-                target.code = newCode;
-                saveState();
-                await syncSettingsToBot();
-                renderCodesTable();
-                showToast(`[${target.platform}] 초대코드가 '${newCode}'로 변경되었습니다.`, 'success');
-            }
-        };
-
-        // 초대코드 삭제
-        window.deleteInviteCode = function(id) {
-            const target = appState.codes.find(c => c.id === id);
-            if (!target) return;
-
-            showConfirm(
-                '초대코드 삭제',
-                `[${target.platform}]의 초대코드(${target.code})를 정말 삭제하시겠습니까?`,
-                async () => {
-                    appState.codes = appState.codes.filter(c => c.id !== id);
-                    saveState();
-                    await syncSettingsToBot();
-                    renderCodesTable();
-                    showToast('초대코드가 삭제되었습니다.', 'info');
-                }
-            );
-        };
-
-        // 밴 모달 열기 및 실행 로직
-        let currentBanLogId = null;
-
-        window.openBanModal = function(logId) {
-            const targetLog = appState.logs.find(l => l.id === logId);
-            if (!targetLog) return;
-
-            currentBanLogId = logId;
-            document.getElementById('ban-target-user').textContent = targetLog.discordId;
-            document.getElementById('ban-reason-input').value = '';
-
-            const modal = document.getElementById('ban-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.getElementById('ban-reason-input').focus();
-            lucide.createIcons();
-        };
-
-        document.getElementById('ban-cancel-btn').addEventListener('click', () => {
-            document.getElementById('ban-modal').classList.add('hidden');
-            document.getElementById('ban-modal').classList.remove('flex');
-            currentBanLogId = null;
-        });
-
-        document.getElementById('ban-submit-btn').addEventListener('click', async () => {
-            if (!currentBanLogId) return;
-            const targetLog = appState.logs.find(l => l.id === currentBanLogId);
-            if (!targetLog) return;
-
-            const reason = document.getElementById('ban-reason-input').value.trim();
-            const submitBtn = document.getElementById('ban-submit-btn');
-
-            submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-70');
-
-            try {
-                if (isBotConnected()) {
-                    const baseUrl = appState.botUrl.replace(/\/+$/, '');
-                    const res = await fetch(`${baseUrl}/api/admin/ban`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'x-api-secret': appState.botSecret
-                        },
-                        body: JSON.stringify({
-                            logId: targetLog.id,
-                            discordUser: targetLog.discordId,
-                            reason: reason || '웹 관리자 페이지에서 차단됨'
-                        })
-                    });
-                    const json = await res.json();
-                    if (!res.ok || !json.ok) {
-                        throw new Error(json.message || '디스코드 밴 API 요청 실패');
-                    }
-                    targetLog.banned = true;
-                    saveState();
-                    showToast(json.message || `[${targetLog.discordId}] 디스코드 서버에서 차단되었습니다.`, 'success');
-                } else {
-                    // 로컬 모드 처리
-                    targetLog.banned = true;
-                    saveState();
-                    showToast(`[로컬 모드] '${targetLog.discordId}' 상태가 차단됨으로 변경되었습니다. (실제 서버 밴은 봇 API 연동 필요)`, 'info');
-                }
-
-                document.getElementById('ban-modal').classList.add('hidden');
-                document.getElementById('ban-modal').classList.remove('flex');
-                currentBanLogId = null;
-                renderLogsTable();
-            } catch (err) {
-                showToast(err.message, 'error');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.classList.remove('opacity-70');
-            }
-        });
-
-        // 접속 로그 테이블 및 필터 렌더링
-        function renderLogsTable() {
-            const tbody = document.getElementById('admin-logs-tbody');
-            const filterSelect = document.getElementById('log-platform-filter');
-            const searchInput = document.getElementById('log-search-input');
-            const badgeCount = document.getElementById('log-count-badge');
-
-            badgeCount.textContent = appState.logs.length;
-
-            // 필터 옵션 동기화 (현재 선택값 유지)
-            const currentFilter = filterSelect.value;
-            const platforms = new Set([
-                ...appState.codes.map(c => c.platform),
-                ...appState.logs.map(l => l.platform)
-            ]);
-
-            filterSelect.innerHTML = `<option value="ALL">전체 플랫폼 보기 (${appState.logs.length})</option>` +
-                Array.from(platforms).map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-            
-            if (Array.from(platforms).includes(currentFilter)) {
-                filterSelect.value = currentFilter;
-            } else {
-                filterSelect.value = 'ALL';
-            }
-
-            const selectedPlatform = filterSelect.value;
-            const keyword = (searchInput.value || '').trim().toLowerCase();
-
-            const filteredLogs = appState.logs.filter(l => {
-                const matchPlatform = selectedPlatform === 'ALL' || l.platform === selectedPlatform;
-                const matchKeyword = !keyword ||
-                    (l.discordId && l.discordId.toLowerCase().includes(keyword)) ||
-                    (l.code && l.code.toLowerCase().includes(keyword));
-                return matchPlatform && matchKeyword;
-            });
-
-            if (filteredLogs.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="py-10 text-center text-discord-muted text-xs">
-                            조건에 맞는 접속 로그가 없습니다.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = filteredLogs.map(log => {
-                const badgeClass = getPlatformBadgeStyle(log.platform);
-                const isBanned = Boolean(log.banned);
-
-                const statusBadge = isBanned
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-discord-red/15 text-discord-red border border-discord-red/30">차단됨</span>`
-                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-discord-green/15 text-discord-green border border-discord-green/30">정상</span>`;
-
-                const actionBtn = isBanned
-                    ? `<button type="button" disabled class="px-3 py-1.5 rounded-lg bg-white/5 text-discord-muted text-xs font-semibold border border-white/5 cursor-not-allowed">밴 완료</button>`
-                    : `<button type="button" onclick="openBanModal('${log.id}')" class="px-3 py-1.5 rounded-lg bg-discord-red/15 hover:bg-discord-red text-discord-red hover:text-white text-xs font-semibold border border-discord-red/30 transition inline-flex items-center gap-1 cursor-pointer">
-                           <i data-lucide="gavel" class="w-3.5 h-3.5"></i>
-                           <span>밴</span>
-                       </button>`;
-
-                return `
-                    <tr class="hover:bg-white/[0.02] transition ${isBanned ? 'opacity-75' : ''}">
-                        <td class="py-3 px-4 text-xs text-discord-muted font-mono whitespace-nowrap">
-                            ${escapeHtml(log.timestamp)}
-                        </td>
-                        <td class="py-3 px-4 font-medium text-white">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full ${isBanned ? 'bg-discord-red' : 'bg-discord-green'}"></span>
-                                <span class="font-mono text-xs sm:text-sm">${escapeHtml(log.discordId)}</span>
-                            </div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <code class="px-2 py-0.5 rounded bg-discord-darkest border border-white/10 text-xs font-mono text-discord-text">
-                                ${escapeHtml(log.code)}
-                            </code>
-                        </td>
-                        <td class="py-3 px-4">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
-                                ${escapeHtml(log.platform)}
-                            </span>
-                        </td>
-                        <td class="py-3 px-4 whitespace-nowrap">
-                            ${statusBadge}
-                        </td>
-                        <td class="py-3 px-4 text-right whitespace-nowrap">
-                            ${actionBtn}
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        // 로그 필터 및 검색 이벤트
-        document.getElementById('log-platform-filter').addEventListener('change', renderLogsTable);
-        document.getElementById('log-search-input').addEventListener('input', renderLogsTable);
-
-        // 로그 전체 초기화
-        document.getElementById('btn-clear-logs').addEventListener('click', () => {
-            if (appState.logs.length === 0) {
-                showToast('초기화할 로그가 없습니다.', 'info');
-                return;
-            }
-            showConfirm(
-                '접속 로그 초기화',
-                '저장된 모든 사용자 접속 기록이 영구적으로 삭제됩니다. 계속하시겠습니까?',
-                async () => {
-                    if (isBotConnected()) {
-                        try {
-                            const baseUrl = appState.botUrl.replace(/\/+$/, '');
-                            await fetch(`${baseUrl}/api/admin/logs`, {
-                                method: 'DELETE',
-                                headers: { 'x-api-secret': appState.botSecret }
-                            });
-                        } catch (e) {
-                            console.warn('서버 로그 초기화 실패:', e);
-                        }
-                    }
-                    appState.logs = [];
-                    saveState();
-                    renderLogsTable();
-                    showToast('모든 접속 로그가 초기화되었습니다.', 'info');
-                }
-            );
-        });
-
-        // XSS 방지용 HTML 이스케이프
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        // 앱 초기화 실행
-        window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            switchView('gateway');
-            document.getElementById('log-count-badge').textContent = appState.logs.length;
-        });
-    </script>
-</body>
-</html>
+    <!-- 3. 관리자 페이지 -->
+    <section id="adminView" class="hidden">
+      <div class="admin-top">
+        <div>
+          <h2>관리자 페이지</h2>
+          <p class="desc" style="margin:0;">플랫폼별 초대코드 변경 및 접속 로그 확인</p>
+        </div>
+        <button id="exitAdminBtn" class="secondary">나가기</button>
+      </div>
+
+      <div class="tabs">
+        <button id="showCodesTab" class="secondary">초대코드 관리</button>
+        <button id="showLogsTab" class="secondary">접속 로그</button>
+      </div>
+
+      <!-- 초대코드 및 초대링크 관리 -->
+      <div id="codesSection">
+        <div class="field">
+          <label for="discordInviteSetting">디스코드 초대링크</label>
+          <div class="row-2" style="margin-bottom:0;">
+            <input id="discordInviteSetting" type="url" placeholder="https://discord.gg/..." />
+            <button id="saveInviteLinkBtn">링크 저장</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="adminCodeSetting">관리자 코드 변경</label>
+          <div class="row-2" style="margin-bottom:0;">
+            <input id="adminCodeSetting" type="text" placeholder="새 관리자 코드" />
+            <button id="saveAdminCodeBtn" class="secondary">코드 변경</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>플랫폼별 초대코드 추가 / 변경</label>
+          <div class="row-3">
+            <input id="newCodeField" type="text" placeholder="초대코드 (예: YT100)" />
+            <input id="newPlatformField" type="text" placeholder="플랫폼 (예: YouTube, 치지직, X)" />
+            <button id="addOrUpdateCodeBtn">저장</button>
+          </div>
+        </div>
+
+        <div id="adminNotice" class="msg ok"></div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>초대코드</th>
+                <th>플랫폼</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="codesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 접속 로그 -->
+      <div id="logsSection" class="hidden">
+        <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+          <select id="logPlatformSelect" style="max-width:220px;">
+            <option value="ALL">전체 플랫폼</option>
+          </select>
+          <button id="clearLogsBtn" class="danger">로그 지우기</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>접속 시간</th>
+                <th>디스코드 아이디</th>
+                <th>사용한 초대코드</th>
+                <th>플랫폼</th>
+              </tr>
+            </thead>
+            <tbody id="logsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'simple_discord_invite_gate_v1';
+
+    const defaultState = {
+      adminCode: 'ADMIN2026',
+      inviteUrl: 'https://discord.gg/your-invite',
+      codes: [
+        { code: 'YT2026', platform: 'YouTube' },
+        { code: 'CHZZK2026', platform: 'CHZZK' },
+        { code: 'X2026', platform: 'X' }
+      ],
+      logs: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          adminCode: parsed.adminCode || defaultState.adminCode,
+          inviteUrl: parsed.inviteUrl || defaultState.inviteUrl,
+          codes
